@@ -109,8 +109,8 @@ public class UserService {
     public List<UserOverview> listUsers() {
         return this.userDao.findAll().stream()
                 .map(user -> new UserOverview(user.getUsername(), user.getName(), user.getLastName(), user.getEmail(),
-                        // Null for documents without a roles field, and for role names that
-                        // matched nothing in addRoleToUser.
+                        // Null for documents without a roles field, and null entries can be left
+                        // over from the removed /user/addRole endpoint.
                         user.getRoles() == null ? List.of()
                                 : user.getRoles().stream().filter(Objects::nonNull).map(UserRole::getName).toList()))
                 .toList();
@@ -122,9 +122,5 @@ public class UserService {
 
     public void saveUserRole(UserRole role) {
         userDao.saveRole(role);
-    }
-
-    public void addRoleToUser(String username, String roleName) {
-        userDao.addRoleToUser(username, roleName);
     }
 }
