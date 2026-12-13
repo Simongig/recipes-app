@@ -114,6 +114,30 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+            <!-- Mockito's inline mock maker needs an instrumentation agent. Attached dynamically at
+                 runtime it triggers a JDK warning, and later JDKs deny dynamic agent loading, so the
+                 tests start with Mockito as a regular -javaagent instead. The properties goal exposes
+                 the jar path as ${org.mockito:mockito-core:jar}. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- -Xshare:off: the agent extends the bootstrap classpath, which disables class data
+                         sharing for app classes anyway and otherwise prints a VM warning. -->
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
