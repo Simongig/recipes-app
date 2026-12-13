@@ -33,11 +33,12 @@ server:
 
 cloudflare:
   r2:
+    # No defaults on purpose: in prod a missing secret must fail the start, not the first upload.
     # Format: https://<ACCOUNT_ID>.r2.cloudflarestorage.com
-    endpoint: https://${R2_ACCOUNT_ID:dev}.r2.cloudflarestorage.com
-    access-key: ${R2_ACCESS_KEY_ID:dev}
-    secret-key: ${R2_SECRET_ACCESS_KEY:dev}
-    bucket: ${R2_BUCKET_NAME:dev}
+    endpoint: https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com
+    access-key: ${R2_ACCESS_KEY_ID}
+    secret-key: ${R2_SECRET_ACCESS_KEY}
+    bucket: ${R2_BUCKET_NAME}
     # Public base URL the browser loads images from (r2.dev subdomain or custom domain of the bucket).
     # The S3 endpoint above is NOT publicly readable, so this is what gets stored in Recipe.imagePaths.
-    public-url: ${R2_PUBLIC_URL:dev}
+    public-url: ${R2_PUBLIC_URL}

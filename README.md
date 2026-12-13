@@ -66,8 +66,8 @@ On the server you only need **Docker** and **Docker Compose** installed. The ima
 Create a `.env` file next to `docker-compose.prod.yml` with the following variables (you can also copy the .env.example file for reference):
 
 ```env
-SPRING_MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/kochbuch
-SPRING_MONGODB_DATABASE=kochbuch
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/kochbuch
+MONGODB_DATABASE=kochbuch
 JWT_SECRET=<your-secret>
 ```
 

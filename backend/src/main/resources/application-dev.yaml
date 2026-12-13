@@ -20,3 +20,13 @@ app:
   admin:
     username: admin
     password: password
+
+# Placeholders so the dev profile starts without R2 credentials; image uploads fail until real
+# values are set via the env vars.
+cloudflare:
+  r2:
+    endpoint: https://${R2_ACCOUNT_ID:dev}.r2.cloudflarestorage.com
+    access-key: ${R2_ACCESS_KEY_ID:dev}
+    secret-key: ${R2_SECRET_ACCESS_KEY:dev}
+    bucket: ${R2_BUCKET_NAME:dev}
+    public-url: ${R2_PUBLIC_URL:dev}
