@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.simongig.recipesapp.dao.MealPlanDao;
-import com.simongig.recipesapp.dao.RecipeRepository;
 import com.simongig.recipesapp.dao.RecipeSummary;
 import com.simongig.recipesapp.model.MealPlan;
 import com.simongig.recipesapp.model.MealPlanEntry;
@@ -29,11 +28,11 @@ import lombok.extern.slf4j.Slf4j;
 public class MealPlanService {
 
     private final MealPlanDao mealPlanDao;
-    private final RecipeRepository recipeRepository;
+    private final RecipeService recipeService;
 
-    public MealPlanService(@Qualifier("MongoAtlas-MealPlans") MealPlanDao mealPlanDao, RecipeRepository recipeRepository) {
+    public MealPlanService(@Qualifier("MongoAtlas-MealPlans") MealPlanDao mealPlanDao, RecipeService recipeService) {
         this.mealPlanDao = mealPlanDao;
-        this.recipeRepository = recipeRepository;
+        this.recipeService = recipeService;
     }
 
     private String currentUsername() {
@@ -76,14 +75,9 @@ public class MealPlanService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not have access to this meal plan");
         }
 
-        // Map Recipes to IDs in the MealPlanEntry
-        Set<String> recipeIds = plan.getEntries().stream()
-            .flatMap(e -> e.getMeals().values().stream())
-            .filter(Objects::nonNull)
-            .collect(Collectors.toSet());
-
-        
-        Map<String, RecipeSummary> recipes = recipeRepository.findByIdIn(recipeIds)
+        // Summaries only for recipes the caller may see; an entry pointing at a recipe that has
+        // since become private keeps its id but gets no title or images.
+        Map<String, RecipeSummary> recipes = recipeService.getRecipeSummaryByIds(recipeIdsOf(plan.getEntries()))
             .stream()
             .collect(Collectors.toMap(summary -> summary.getId(), Function.identity()));
         
@@ -101,6 +95,8 @@ public class MealPlanService {
         if (!planOptional.isPresent()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No meal plan found for current user");
         }
+
+        rejectRecipesTheCallerCannotSee(recipeIdsOf(List.of(newEntry)));
 
         MealPlan plan = planOptional.get();
         plan.getEntries().removeIf(e -> e.getDate().equals(newEntry.getDate()));
@@ -122,5 +118,22 @@ public class MealPlanService {
             .ifPresent(entry -> entry.getMeals().remove(mealSlot.name()));
         mealPlanDao.save(plan);
         return plan;
+    }
+
+    private static Set<String> recipeIdsOf(List<MealPlanEntry> entries) {
+        return entries.stream()
+            .flatMap(e -> e.getMeals().values().stream())
+            .filter(Objects::nonNull)
+            .collect(Collectors.toSet());
+    }
+
+    // Unknown and invisible ids get the same 404, so the answer reveals nothing about private recipes.
+    private void rejectRecipesTheCallerCannotSee(Set<String> recipeIds) {
+        Set<String> visible = recipeService.getRecipeSummaryByIds(recipeIds).stream()
+            .map(RecipeSummary::getId)
+            .collect(Collectors.toSet());
+        if (!visible.containsAll(recipeIds)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
+        }
     }
 }

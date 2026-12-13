@@ -1,8 +1,8 @@
 package com.simongig.recipesapp.util;
 import org.springframework.stereotype.Component;
 
-import com.simongig.recipesapp.dao.RecipeRepository;
 import com.simongig.recipesapp.model.User;
+import com.simongig.recipesapp.service.RecipeService;
 import com.simongig.recipesapp.service.UserService.UserDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserMapper {
 
-    private final RecipeRepository recipeRepository;
+    // Goes through RecipeService so the summaries respect RecipeViewer: a favorite that became
+    // private (or never was visible) must not leak its title or images.
+    private final RecipeService recipeService;
 
     public UserDTO toDto(User user) {
         return new UserDTO(
@@ -20,8 +22,8 @@ public class UserMapper {
                 user.getName(),
                 user.getLastName(),
                 user.getEmail(),
-                recipeRepository.findByIdIn(user.getRecipes()),
-                recipeRepository.findByIdIn(user.getFavorites())
+                recipeService.getRecipeSummaryByIds(user.getRecipes()),
+                recipeService.getRecipeSummaryByIds(user.getFavorites())
         );
     }
 }
