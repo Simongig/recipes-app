@@ -5,11 +5,11 @@ spring:
       # Whole-request cap (several images per recipe). Must stay <= client_max_body_size
       # in frontend/nginx.conf, otherwise nginx rejects the upload first.
       max-request-size: "25MB"
-  # data:
-  #   mongodb:
-      # uri: // in docker compose.yaml
-      # database: // in docker compose.yaml
-jwt:                                                                                                                                                                                                                                                        
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: ${MONGODB_DATABASE}
+
+jwt:
   secret: ${JWT_SECRET}
 
 app:
@@ -34,10 +34,10 @@ server:
 cloudflare:
   r2:
     # Format: https://<ACCOUNT_ID>.r2.cloudflarestorage.com
-    endpoint: https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com
-    access-key: ${R2_ACCESS_KEY_ID}
-    secret-key: ${R2_SECRET_ACCESS_KEY}
-    bucket: ${R2_BUCKET_NAME}
+    endpoint: https://${R2_ACCOUNT_ID:dev}.r2.cloudflarestorage.com
+    access-key: ${R2_ACCESS_KEY_ID:dev}
+    secret-key: ${R2_SECRET_ACCESS_KEY:dev}
+    bucket: ${R2_BUCKET_NAME:dev}
     # Public base URL the browser loads images from (r2.dev subdomain or custom domain of the bucket).
     # The S3 endpoint above is NOT publicly readable, so this is what gets stored in Recipe.imagePaths.
-    public-url: ${R2_PUBLIC_URL}
+    public-url: ${R2_PUBLIC_URL:dev}

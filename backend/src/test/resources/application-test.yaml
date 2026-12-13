@@ -2,10 +2,9 @@
 # Nothing here points at real infrastructure: the Mongo client connects lazily and no test
 # using this profile talks to the database, R2 or the ml-service.
 spring:
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/recipes_test
-      database: recipes_test
+  mongodb:
+    uri: mongodb://localhost:27017/recipes_test
+    database: recipes_test
 
 jwt:
   secret: test-only-secret-at-least-32-bytes-long

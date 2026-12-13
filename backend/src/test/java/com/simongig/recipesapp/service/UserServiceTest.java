@@ -14,13 +14,14 @@ import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.simongig.recipesapp.dao.UserDao;
 import com.simongig.recipesapp.model.User;
 import com.simongig.recipesapp.model.UserRole;
 import com.simongig.recipesapp.model.UserRole.RoleName;
 import com.simongig.recipesapp.service.UserService.UserOverview;
 import com.simongig.recipesapp.util.UserMapper;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /** The bcrypt hash stored on {@link User} must not reach any JSON response. */
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +38,7 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     @Test
     void userListMapsIdentityAndRolesWithoutTheHash() throws Exception {

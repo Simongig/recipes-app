@@ -47,7 +47,7 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 @Slf4j
 public class SpringConfiguration {
 
-    @Value("${spring.data.mongodb.uri}")
+    @Value("${spring.mongodb.uri}")
     private String connectionString;
 
     @Bean

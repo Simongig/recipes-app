@@ -19,7 +19,7 @@ public class MealPlanAccessService_MongoAtlas implements MealPlanDao {
     private final MongoClient client;
     private MongoCollection<MealPlan> mealPlanCollection;
 
-    @Value("${spring.data.mongodb.database}")
+    @Value("${spring.mongodb.database}")
     private String databaseName;
 
     public MealPlanAccessService_MongoAtlas(MongoClient mongoClient) {

@@ -20,7 +20,7 @@ For all of you unemployed people that found this repo and want to recreate it, h
 
 ### Prerequisites
 
-- **Java 17** — [Download](https://adoptium.net/)
+- **Java 25** — [Download](https://adoptium.net/)
 - **Maven** — usually bundled with your IDE, or install via your package manager
 - **Node.js + npm** — [Download](https://nodejs.org/) (LTS is fine)
 - **Docker + Docker Compose** — [Download](https://www.docker.com/)
@@ -59,15 +59,15 @@ The frontend dev server runs on `http://localhost:8081` and proxies all `/api` r
 
 ---
 
-## Production Setup (Digital Ocean)
+## Production Setup
 
 On the server you only need **Docker** and **Docker Compose** installed. The images are pulled from Docker Hub.
 
 Create a `.env` file next to `docker-compose.prod.yml` with the following variables (you can also copy the .env.example file for reference):
 
 ```env
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/kochbuch
-MONGODB_DATABASE=kochbuch
+SPRING_MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/kochbuch
+SPRING_MONGODB_DATABASE=kochbuch
 JWT_SECRET=<your-secret>
 ```
 

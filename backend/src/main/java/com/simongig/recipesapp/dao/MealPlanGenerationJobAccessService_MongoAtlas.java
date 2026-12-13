@@ -19,7 +19,7 @@ public class MealPlanGenerationJobAccessService_MongoAtlas implements MealPlanGe
     private final MongoClient client;
     private MongoCollection<MealPlanGenerationJob> jobCollection;
 
-    @Value("${spring.data.mongodb.database}")
+    @Value("${spring.mongodb.database}")
     private String databaseName;
 
     public MealPlanGenerationJobAccessService_MongoAtlas(MongoClient mongoClient) {
