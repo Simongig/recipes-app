@@ -1,5 +1,5 @@
 .PHONY: run-dev run-db-dev run-backend-dev run-frontend-dev test-e2e \
-	test-backend test-frontend release-check check-version check-cliff changelog release release-tag
+	test-backend test-frontend release-check check-version check-cliff release-commit release release-tag
 
 # Starts DB, backend and frontend. Backend and frontend run in parallel (-j2),
 # both write their logs to this terminal. Ctrl+C stops both; the DB container keeps running.
@@ -35,8 +35,9 @@ test-e2e: run-db-dev
 
 # --- Release -------------------------------------------------------------------------------------
 # 1. make release VERSION=1.2.0 BRANCHES="develop/a develop/b"
-#      release/v1.2.0 from origin/main, merges BRANCHES, runs release-check, commits CHANGELOG.md
-#      (git-cliff, config in cliff.toml) and pushes the branch (CI runs).
+#      release/v1.2.0 from origin/main, merges BRANCHES, runs release-check, commits the version
+#      (frontend/package.json, shown in the footer) and CHANGELOG.md (git-cliff, config in cliff.toml),
+#      then pushes the branch (CI runs).
 # 2. Open and merge the PR release/v1.2.0 -> main on GitHub (merging deploys to prod).
 # 3. make release-tag VERSION=1.2.0
 #      tags the merged state of main as v1.2.0 and pushes the tag.
@@ -60,11 +61,13 @@ check-cliff:
 	@command -v git-cliff >/dev/null \
 		|| { echo "git-cliff not found, see https://git-cliff.org/docs/installation"; exit 1; }
 
-# Regenerates CHANGELOG.md with the current commits filed under v$(VERSION) and commits it.
-changelog: check-version check-cliff
-	@$(call print_c, "--> changelog for v$(VERSION)...")
+# Sets the app version (frontend/package.json, shown in the footer), regenerates CHANGELOG.md with the
+# current commits filed under v$(VERSION) and commits both as chore(release).
+release-commit: check-version check-cliff
+	@$(call print_c, "--> version + changelog for v$(VERSION)...")
+	cd frontend && npm version $(VERSION) --no-git-tag-version --allow-same-version
 	git cliff --tag v$(VERSION) -o CHANGELOG.md
-	git add CHANGELOG.md
+	git add CHANGELOG.md frontend/package.json frontend/package-lock.json
 	git commit -m "chore(release): v$(VERSION)"
 
 check-version:
@@ -77,7 +80,7 @@ release: check-version check-cliff
 	@! git rev-parse -q --verify "refs/tags/v$(VERSION)" >/dev/null || { echo "Tag v$(VERSION) exists"; exit 1; }
 	@! git rev-parse -q --verify "refs/heads/$(RELEASE_BRANCH)" >/dev/null || { \
 		echo "$(RELEASE_BRANCH) already exists. To continue it instead of recreating it:"; \
-		echo "  git checkout $(RELEASE_BRANCH) && make release-check changelog VERSION=$(VERSION) && git push -u origin $(RELEASE_BRANCH)"; \
+		echo "  git checkout $(RELEASE_BRANCH) && make release-check release-commit VERSION=$(VERSION) && git push -u origin $(RELEASE_BRANCH)"; \
 		exit 1; }
 	@$(call print_c, "--> create $(RELEASE_BRANCH) from origin/main...")
 	git fetch origin
@@ -86,7 +89,7 @@ release: check-version check-cliff
 		git merge --no-ff "$$b" -m "Merge branch '$$b' into $(RELEASE_BRANCH)" || exit 1; \
 	done
 	$(MAKE) release-check
-	$(MAKE) changelog VERSION=$(VERSION)
+	$(MAKE) release-commit VERSION=$(VERSION)
 	git push -u origin $(RELEASE_BRANCH)
 	@$(call print_c, "--> next: open + merge PR $(RELEASE_BRANCH) -> main; then make release-tag VERSION=$(VERSION)")
 
