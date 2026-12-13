@@ -29,11 +29,14 @@ public class UserService {
     private final UserMapper userMapper;
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
+    private final RecipeService recipeService;
 
-    public UserService(@Qualifier("MongoAtlas-User") UserDao userDao, PasswordEncoder passwordEncoder, UserMapper userMapper) {
+    public UserService(@Qualifier("MongoAtlas-User") UserDao userDao, PasswordEncoder passwordEncoder, UserMapper userMapper,
+            RecipeService recipeService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
+        this.recipeService = recipeService;
     }
 
     public void save(User user) {
@@ -54,6 +57,11 @@ public class UserService {
         Optional<User> userOptional = findByUsername(callerUsername);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
+            // Unknown and invisible ids get the same 404. Removing stays possible, e.g. for a
+            // favorite whose recipe has since become private.
+            if (add && recipeService.getRecipeById(recipeId).isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe not found");
+            }
             if (add && user.getFavorites().contains(recipeId)) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Recipe already added to user.");
             }
