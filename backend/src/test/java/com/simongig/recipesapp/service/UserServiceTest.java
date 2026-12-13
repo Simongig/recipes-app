@@ -35,6 +35,8 @@ class UserServiceTest {
     private PasswordEncoder passwordEncoder;
     @Mock
     private UserMapper userMapper;
+    @Mock
+    private RecipeService recipeService;
     @InjectMocks
     private UserService userService;
 

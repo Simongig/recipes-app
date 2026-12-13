@@ -1,6 +1,12 @@
 {
     "properties": [
         {
+            "name": "ml-service.enabled",
+            "type": "java.lang.Boolean",
+            "defaultValue": false,
+            "description": "Enables LLM meal plan generation via ml-service and its result callback. Requires ml-service.api-key (min. 32 characters)."
+        },
+        {
             "name": "ml-service.base-url",
             "type": "java.lang.String",
             "description": "A description for 'ml-service.base-url'"

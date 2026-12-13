@@ -91,13 +91,4 @@ public class UserAccessService_MongoAtlas implements UserDao, UserDetailsService
         log.info("Save User Role: {}", role.getName());
         userRoleCollection.insertOne(role);
     }
-
-    @Override
-    public void addRoleToUser(String username, String roleName) {
-        Bson roleFilter = eq("name", roleName);
-        UserRole role = userRoleCollection.find(roleFilter).first();
-        User user = findById(username).get();
-        user.getRoles().add(role);
-        update(user);
-    }
 }
