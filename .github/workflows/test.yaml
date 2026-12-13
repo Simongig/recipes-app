@@ -7,6 +7,7 @@ on:
     push:
         branches:
             - develop/**
+            - release/**
     # Lets deploy.yaml run these jobs as a gate before deploying (push to main).
     workflow_call:
 

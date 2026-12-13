@@ -34,7 +34,7 @@ public class RecipeAccessService_MongoAtlas implements RecipeDao {
     private final MongoClient client;
     protected MongoCollection<Recipe> recipeCollection;
 
-    @Value("${spring.data.mongodb.database}")
+    @Value("${spring.mongodb.database}")
     private String databaseName;
 
     public RecipeAccessService_MongoAtlas(MongoClient mongoClient) {

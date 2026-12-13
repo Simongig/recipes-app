@@ -1,0 +1,64 @@
+{
+    "properties": [
+        {
+            "name": "ml-service.base-url",
+            "type": "java.lang.String",
+            "description": "A description for 'ml-service.base-url'"
+        },
+        {
+            "name": "ml-service.api-key",
+            "type": "java.lang.String",
+            "description": "A description for 'ml-service.api-key'"
+        },
+        {
+            "name": "app.base-url",
+            "type": "java.lang.String",
+            "description": "A description for 'app.base-url'"
+        },
+        {
+            "name": "app.admin.username",
+            "type": "java.lang.String",
+            "description": "A description for 'app.admin.username'"
+        },
+        {
+            "name": "app.admin.password",
+            "type": "java.lang.String",
+            "description": "A description for 'app.admin.password'"
+        },
+        {
+            "name": "jwt.secret",
+            "type": "java.lang.String",
+            "description": "A description for 'jwt.secret'"
+        },
+        {
+            "name": "frontend.internal-url",
+            "type": "java.lang.String",
+            "description": "A description for 'frontend.internal-url'"
+        },
+        {
+            "name": "cloudflare.r2.access-key",
+            "type": "java.lang.String",
+            "description": "A description for 'cloudflare.r2.access-key'"
+        },
+        {
+            "name": "cloudflare.r2.endpoint",
+            "type": "java.lang.String",
+            "description": "A description for 'cloudflare.r2.enpoint'"
+        },
+        {
+            "name": "cloudflare.r2.secret-key",
+            "type": "java.lang.String",
+            "description": "A description for 'cloudflare.r2.secret-key'"
+        },
+        {
+            "name": "cloudflare.r2.bucket",
+            "type": "java.lang.String",
+            "description": "A description for 'cloudflare.r2.bucket'"
+        },
+        {
+            "name": "cloudflare.r2.public-url",
+            "type": "java.lang.String",
+            "description": "A description for 'cloudflare.r2.public-url'"
+        }
+    ]
+}

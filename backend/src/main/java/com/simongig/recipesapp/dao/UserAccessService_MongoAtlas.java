@@ -30,7 +30,7 @@ public class UserAccessService_MongoAtlas implements UserDao, UserDetailsService
     private MongoCollection<User> userCollection;
     private MongoCollection<UserRole> userRoleCollection;
 
-    @Value("${spring.data.mongodb.database}")
+    @Value("${spring.mongodb.database}")
     private String databaseName;
 
     public UserAccessService_MongoAtlas(MongoClient mongoClient) {

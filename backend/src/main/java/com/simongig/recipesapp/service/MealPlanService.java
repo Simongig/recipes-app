@@ -85,7 +85,7 @@ public class MealPlanService {
         
         Map<String, RecipeSummary> recipes = recipeRepository.findByIdIn(recipeIds)
             .stream()
-            .collect(Collectors.toMap(RecipeSummary::getId, Function.identity()));
+            .collect(Collectors.toMap(summary -> summary.getId(), Function.identity()));
         
         MealPlanDto dto = MealPlanDto.of(plan, recipes);
         return dto;

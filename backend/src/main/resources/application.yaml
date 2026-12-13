@@ -5,11 +5,11 @@ spring:
       # Whole-request cap (several images per recipe). Must stay <= client_max_body_size
       # in frontend/nginx.conf, otherwise nginx rejects the upload first.
       max-request-size: "25MB"
-  # data:
-  #   mongodb:
-      # uri: // in docker compose.yaml
-      # database: // in docker compose.yaml
-jwt:                                                                                                                                                                                                                                                        
+  mongodb:
+    uri: ${MONGODB_URI}
+    database: ${MONGODB_DATABASE}
+
+jwt:
   secret: ${JWT_SECRET}
 
 app:
@@ -33,6 +33,7 @@ server:
 
 cloudflare:
   r2:
+    # No defaults on purpose: in prod a missing secret must fail the start, not the first upload.
     # Format: https://<ACCOUNT_ID>.r2.cloudflarestorage.com
     endpoint: https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com
     access-key: ${R2_ACCESS_KEY_ID}
