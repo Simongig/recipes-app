@@ -2,7 +2,7 @@
   <footer>
     <div class="footer-content">
       <router-link class="footer-link" to="/impressum">Impressum</router-link>
-      <p class="footer-brand-name">Kochbuch.io {{ new Date().getFullYear() }}</p>
+      <p class="footer-brand-name">Kochbuch.io {{ new Date().getFullYear() }} - v{{ version }}</p>
     </div>
   </footer>
 </template>
@@ -10,6 +10,9 @@
 <script>
 export default {
   name: 'Footer',
+  data() {
+    return { version: __APP_VERSION__ }
+  },
 }
 </script>
 
