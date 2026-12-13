@@ -19,8 +19,11 @@ app:
     password: ${ADMIN_PASSWORD}
 
 ml-service:
+  # On hold. While false, the ml-service callback is not registered and generation answers 503.
+  enabled: ${ML_SERVICE_ENABLED:false}
   base-url: ${ML_SERVICE_URL:http://localhost:8000}
-  api-key: ${ML_SERVICE_API_KEY}
+  # Required (min. 32 characters) only when enabled.
+  api-key: ${ML_SERVICE_API_KEY:}
 
 frontend:
   # SPA shell (index.html) is fetched from here for social-preview meta-tag injection.

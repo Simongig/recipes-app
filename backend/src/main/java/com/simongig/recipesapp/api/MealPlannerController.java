@@ -1,7 +1,5 @@
 package com.simongig.recipesapp.api;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -11,11 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,12 +36,14 @@ public class MealPlannerController {
     private final MealPlanService mealPlanService;
     private final MealPlanGenerationService mealPlanGenerationService;
 
-    @Value("${ml-service.api-key}")
-    private String mlServiceApiKey;
+    // LLM-based generation runs in ml-service, which is on hold; see MlServiceCallbackController.
+    private final boolean mlServiceEnabled;
 
-    public MealPlannerController(MealPlanService mealPlanService, MealPlanGenerationService mealPlanGenerationService) {
+    public MealPlannerController(MealPlanService mealPlanService, MealPlanGenerationService mealPlanGenerationService,
+            @Value("${ml-service.enabled:false}") boolean mlServiceEnabled) {
         this.mealPlanService = mealPlanService;
         this.mealPlanGenerationService = mealPlanGenerationService;
+        this.mlServiceEnabled = mlServiceEnabled;
     }
 
     @GetMapping("/current")
@@ -74,6 +72,9 @@ public class MealPlannerController {
 
     @PostMapping
     public ResponseEntity<MealPlanGenerationJob> generate(@RequestBody GenerateMealPlanRequest request) {
+        if (!mlServiceEnabled) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Meal plan generation is disabled");
+        }
         MealPlanGenerationJob job = mealPlanGenerationService.startGeneration(
                 request.query(), request.startDate(), request.endDate());
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(job);
@@ -82,23 +83,6 @@ public class MealPlannerController {
     @GetMapping("/jobs/{jobId}")
     public MealPlanGenerationJob getMealPlanGenerationJob(@PathVariable String jobId) {
         return mealPlanGenerationService.getJob(jobId);
-    }
-
-    // Called by ml-service to report generation results. Not user-authenticated (see
-    // SecurityConfig — this route is permitAll'd) since ml-service has no user JWT to
-    // present; a shared secret takes its place instead.
-    @PatchMapping("/jobs/{jobId}")
-    public ResponseEntity<Void> updateMealPlanGenerationJob(
-            @PathVariable String jobId,
-            @RequestHeader(value = "X-ML-Service-API-Key", required = false) String apiKey,
-            @RequestBody MealPlanJobPatch patch) {
-        if (apiKey == null || !MessageDigest.isEqual(
-                apiKey.getBytes(StandardCharsets.UTF_8), mlServiceApiKey.getBytes(StandardCharsets.UTF_8))) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid ml-service API key");
-        }
-        log.info("Received meal plan generation job update for job {}: {}", jobId, patch);
-        mealPlanGenerationService.updateJob(jobId, patch);
-        return ResponseEntity.ok().build();
     }
 
     public record GenerateMealPlanRequest(String query, LocalDate startDate, LocalDate endDate) {}
