@@ -137,6 +137,28 @@ class RecipeServiceWriteTest {
     }
 
     @Test
+    void userRecipesAreAlwaysCreatedPrivate() throws Exception {
+        loginAs("alice", "ROLE_USER");
+
+        service.addRecipe(recipe("", RecipeVisibility.PUBLIC), null);
+
+        ArgumentCaptor<Recipe> saved = ArgumentCaptor.forClass(Recipe.class);
+        verify(recipeDao).insert(saved.capture());
+        assertEquals(RecipeVisibility.PRIVATE, saved.getValue().getVisibility());
+    }
+
+    @Test
+    void adminChoosesTheVisibilityOfCuratedRecipes() throws Exception {
+        loginAs("admin", "ROLE_ADMIN");
+
+        service.addRecipe(recipe("", RecipeVisibility.PUBLIC), null);
+
+        ArgumentCaptor<Recipe> saved = ArgumentCaptor.forClass(Recipe.class);
+        verify(recipeDao).insert(saved.capture());
+        assertEquals(RecipeVisibility.PUBLIC, saved.getValue().getVisibility());
+    }
+
+    @Test
     void addAcceptsBucketAndStockImageUrls() throws Exception {
         loginAs("alice", "ROLE_USER");
 
