@@ -1,4 +1,4 @@
-.PHONY: run-dev run-db-dev run-backend-dev run-frontend-dev
+.PHONY: run-dev run-db-dev run-backend-dev run-frontend-dev test-e2e
 
 # Starts DB, backend and frontend. Backend and frontend run in parallel (-j2),
 # both write their logs to this terminal. Ctrl+C stops both; the DB container keeps running.
@@ -24,3 +24,9 @@ run-backend-dev:
 run-frontend-dev:
 	@$(call print_c, "--> run dev frontend...")
 	cd frontend && npm run dev
+
+# Playwright login test against the real backend. Starts backend and Vite if they do not run yet;
+# override credentials with E2E_USERNAME / E2E_PASSWORD.
+test-e2e: run-db-dev
+	@$(call print_c, "--> run e2e tests...")
+	cd frontend && npm run test:e2e
