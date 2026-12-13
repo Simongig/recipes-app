@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.HtmlUtils;
 
 import com.simongig.recipesapp.model.Ingredient;
+import com.simongig.recipesapp.dao.RecipeViewer;
 import com.simongig.recipesapp.model.Recipe;
-import com.simongig.recipesapp.model.Recipe.RecipeVisibility;
 import com.simongig.recipesapp.service.RecipeService;
 import com.simongig.recipesapp.service.SpaShellClient;
 
@@ -41,7 +41,8 @@ public class RecipeSocialPreviewController {
         String shell = spaShellClient.fetchIndexHtml();
         Optional<Recipe> recipeOptional = recipeService.getRecipeById(id);
 
-        if (recipeOptional.isEmpty() || recipeOptional.get().getVisibility() != RecipeVisibility.PUBLIC) {
+        // Crawlers are anonymous: same rule as for any anonymous visitor (public and curated recipes).
+        if (recipeOptional.isEmpty() || !RecipeViewer.ANONYMOUS.canView(recipeOptional.get())) {
             return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(shell);
         }
 

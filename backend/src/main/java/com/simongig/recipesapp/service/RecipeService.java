@@ -23,6 +23,7 @@ import com.simongig.recipesapp.dao.RecipeRepository;
 import com.simongig.recipesapp.dao.RecipeSummary;
 import com.simongig.recipesapp.dao.RecipeViewer;
 import com.simongig.recipesapp.model.Recipe;
+import com.simongig.recipesapp.model.Recipe.RecipeVisibility;
 import com.simongig.recipesapp.model.UserRole;
 
 import lombok.extern.slf4j.Slf4j;
@@ -55,6 +56,8 @@ public class RecipeService {
         recipe.setCreatedBy(callerUsername);
         if (!isAdmin) { // Curated recipes from the platform don't get a specific ownerId, only custom recipes
             recipe.setOwnerId(callerUsername);
+            // Users cannot publish directly; a review flow (e.g. via STAGING) may come later.
+            recipe.setVisibility(RecipeVisibility.PRIVATE);
         }
 
         log.info("Adding recipe {} by user {} (admin: {})", recipe.getTitle(), callerUsername, isAdmin);
