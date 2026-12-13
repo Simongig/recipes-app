@@ -4,6 +4,7 @@
 # Starts DB, backend and frontend. Backend and frontend run in parallel (-j2),
 # both write their logs to this terminal. Ctrl+C stops both; the DB container keeps running.
 
+# print_c: green status line. $(call) splits its arguments at commas, so keep commas out of the text.
 define print_c
 	printf "\033[0;32m%s\033[0m\n" $1
 endef
@@ -87,7 +88,7 @@ release: check-version check-cliff
 	$(MAKE) release-check
 	$(MAKE) changelog VERSION=$(VERSION)
 	git push -u origin $(RELEASE_BRANCH)
-	@$(call print_c, "--> next: open PR $(RELEASE_BRANCH) -> main, merge it, then: make release-tag VERSION=$(VERSION)")
+	@$(call print_c, "--> next: open + merge PR $(RELEASE_BRANCH) -> main; then make release-tag VERSION=$(VERSION)")
 
 release-tag: check-version
 	git fetch origin --tags
