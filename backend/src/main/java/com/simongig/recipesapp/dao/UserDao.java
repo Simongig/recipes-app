@@ -22,6 +22,4 @@ public interface UserDao {
     void update(User user);
 
     void saveRole(UserRole role);
-
-    void addRoleToUser(String username, String roleName);
 }

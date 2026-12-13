@@ -37,7 +37,7 @@ public class SecurityConfig {
 
     // Listing users, creating accounts and granting roles, for every HTTP method.
     private static final String[] ADMIN_PATHS = {
-        "/api/v1/users", "/api/v1/user/add", "/api/v1/user/addRole", "/api/v1/role/save"
+        "/api/v1/users", "/api/v1/user/add", "/api/v1/role/save"
     };
 
     @Bean

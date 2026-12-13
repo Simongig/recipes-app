@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.auth0.jwt.exceptions.JWTVerificationException;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.simongig.recipesapp.model.User;
 import com.simongig.recipesapp.model.UserRole;
 import com.simongig.recipesapp.security.JwtTokenService;
@@ -66,11 +65,6 @@ public class UserController {
     public record UpdateFavoriteForm(String recipeId, boolean add) {
     }
 
-    @PostMapping("/user/addRole")
-    public void addRole(@RequestBody addRoleToUserForm form) {
-        userService.addRoleToUser(form.getUsername(), form.getRole());
-    }
-
     // Exchanges a refresh token (sent as Bearer) for a new token pair. This route is permitAll'd
     // and reads the header itself: the resource server only accepts access tokens.
     @PostMapping("/auth/token/refresh")
@@ -89,35 +83,6 @@ public class UserController {
         } catch (JWTVerificationException exception) {
             log.debug("Rejected refresh token: {}", exception.getMessage());
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid refresh token");
-        }
-    }
-
-    public class addRoleToUserForm {
-        private String username;
-        private String role;
-
-        public addRoleToUserForm() {
-        }
-
-        public addRoleToUserForm(@JsonProperty String username, @JsonProperty String role) {
-            this.username = username;
-            this.role = role;
-        }
-
-        public String getUsername() {
-            return username;
-        }
-
-        public void setUsername(String username) {
-            this.username = username;
-        }
-
-        public String getRole() {
-            return role;
-        }
-
-        public void setRole(String role) {
-            this.role = role;
         }
     }
 }

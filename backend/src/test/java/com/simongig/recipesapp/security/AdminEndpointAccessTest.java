@@ -56,8 +56,6 @@ class AdminEndpointAccessTest {
                 get("/api/v1/users"),
                 json(post("/api/v1/user/add"), """
                         {"username":"mallory","password":"long-enough-password"}"""),
-                json(post("/api/v1/user/addRole"), """
-                        {"username":"mallory","role":"ROLE_ADMIN"}"""),
                 json(post("/api/v1/role/save"), """
                         {"name":"ROLE_ADMIN"}"""));
     }
@@ -87,8 +85,17 @@ class AdminEndpointAccessTest {
         verifyNoInteractions(userService);
     }
 
-    // No "admin is allowed" case for /user/addRole: its request body class cannot be
-    // deserialized at all (non-static inner class), so the endpoint fails for every caller.
+    // /user/addRole was removed (it never worked); role management comes with the login rework.
+    @Test
+    void addRoleEndpointIsGone() throws Exception {
+        mockMvc.perform(json(post("/api/v1/user/addRole"), """
+                        {"username":"mallory","role":"ROLE_ADMIN"}""")
+                        .header("Authorization", bearerFor(RoleName.ROLE_ADMIN)))
+                .andExpect(status().isNotFound());
+
+        verifyNoInteractions(userService);
+    }
+
     @Test
     void adminCanSaveARole() throws Exception {
         mockMvc.perform(json(post("/api/v1/role/save"), """
