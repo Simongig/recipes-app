@@ -1,3 +1,9 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "7"
+
 services:
   backend:
     image: simongigl/kochbuch.io-backend:latest
@@ -22,6 +28,7 @@ services:
       APP_BASE_URL: https://kochbuch.io
       FRONTEND_INTERNAL_URL: http://frontend:8080
   #   depends_on: [ml-service]
+    logging: *default-logging
 
   # ml-service:
   #   image: simongigl/kochbuch.io-ml-service:latest
@@ -43,6 +50,7 @@ services:
       - ./nginx/certbot/conf:/etc/letsencrypt
       - ./nginx/certbot/www:/var/www/certbot
     depends_on: [backend]
+    logging: *default-logging
 
   certbot:
     image: certbot/certbot
@@ -50,3 +58,4 @@ services:
       - ./nginx/certbot/conf:/etc/letsencrypt
       - ./nginx/certbot/www:/var/www/certbot
     entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
+    logging: *default-logging

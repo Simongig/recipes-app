@@ -78,3 +78,43 @@ docker compose -f docker-compose.prod.yml up -d
 ```
 
 The frontend container handles SSL via Certbot/Let's Encrypt and listens on ports `80` and `443`.
+
+### Logs
+
+Every container logs to stdout. Docker keeps the logs per container and rotates them (max. 7 × 20 MB per container, see `docker-compose.prod.yml`). Run these commands next to `docker-compose.prod.yml`:
+
+```bash
+# Is every container up? A container that restarts again and again has crashed.
+docker compose -f docker-compose.prod.yml ps
+
+# All services together, with timestamps (Ctrl+C to stop)
+docker compose -f docker-compose.prod.yml logs -f -t --tail 200
+
+# Only one part: backend (Spring Boot), frontend (nginx) or certbot
+docker compose -f docker-compose.prod.yml logs -t --since 1h backend
+
+# Backend errors with stack traces
+docker compose -f docker-compose.prod.yml logs backend | grep -A 20 -E "ERROR|Exception"
+
+# Requests that failed with a 5xx status
+docker compose -f docker-compose.prod.yml logs frontend | grep -E '" 5[0-9]{2} '
+```
+
+Where to look:
+
+| Symptom | Check |
+|---------|-------|
+| Site does not load at all / SSL error | `frontend` (nginx), then `certbot` |
+| Page loads, but data or login fails (5xx on `/api/...`) | `frontend` shows the failed request, then `backend` shows the cause |
+| nginx line shows `urt=-` with status 502/504 | backend is down or too slow: `ps` and `backend` logs |
+| Image upload fails | `backend` (R2 storage) and the size limit in `frontend/nginx.conf` |
+
+Each nginx request line ends with `rt=` (total time) and `urt=` (backend time) in seconds.
+
+**Logs from before a deploy:** a deploy recreates the containers, and that deletes their Docker logs. The deploy workflow therefore saves all logs first to `/srv/recipes-app/logs/<date>_<time>.log.gz` (one file per deploy, deleted after 90 days). A restart or crash does not delete logs. A manual `docker compose down` does, so save them first if you need them.
+
+```bash
+ls -lh /srv/recipes-app/logs
+zless /srv/recipes-app/logs/2026-12-18_14-00-00.log.gz
+zgrep -E "ERROR|Exception" /srv/recipes-app/logs/*.log.gz
+```

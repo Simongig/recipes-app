@@ -71,6 +71,11 @@ jobs:
           script: |
             cd /srv/recipes-app
             docker compose -f docker-compose.prod.yml pull
+            # up -d recreates containers with new images, which deletes their Docker logs.
+            # Save them first to /srv/recipes-app/logs; archives older than 90 days are deleted.
+            mkdir -p logs
+            docker compose -f docker-compose.prod.yml logs --no-color -t | gzip > "logs/$(date +%Y-%m-%d_%H-%M-%S).log.gz"
+            find logs -name '*.log.gz' -mtime +90 -delete
             docker compose -f docker-compose.prod.yml up -d
             docker image prune -f
 
